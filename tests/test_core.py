@@ -105,6 +105,44 @@ class WBChecks(unittest.TestCase):
         conflict = self.audit(details=self.d + [dict(self.d[0], forPay="351")])
         self.assertIn("conflicting_detail_rows", conflict["reports"][0]["reasons"])
 
+    def test_seller_scope(self):
+        for row in self.s + self.d:
+            row["sellerId"] = "A"
+        self.assertEqual(self.audit()["status"], "matched_control_totals_and_calendar")
+        for row in self.d:
+            row["sellerId"] = "B"
+        result = self.audit()
+        self.assertEqual(result["status"], "needs_review")
+        self.assertEqual(result["coverage_by_currency"]["RUB"]["days_covered"], 0)
+        for row in self.d:
+            row["sellerId"] = "A"
+        self.d[0].pop("sellerId")
+        self.assertEqual(self.audit()["status"], "needs_review")
+        for invalid in (False, None, " ", []):
+            self.d[0]["sellerId"] = invalid
+            self.assertEqual(self.audit()["status"], "needs_review")
+
+    def test_empty_document_sales_fields(self):
+        row = dict(self.d[0], rrdId=3, docTypeName="")
+        for field in row.keys() - {"reportId", "rrdId", "currency", "docTypeName"}:
+            row[field] = 0
+        self.d.append(row)
+        self.assertEqual(self.audit()["status"], "matched_control_totals_and_calendar")
+        for field in ("forPay", "cashbackDiscount"):
+            for value in (999, -1, None, False):
+                row[field] = value
+                self.assertEqual(self.audit()["status"], "needs_review")
+            row[field] = 0
+
+    def test_boolean_is_not_a_numeric_duplicate(self):
+        self.d[0]["penalty"] = 0
+        other = dict(self.d[0], penalty=False)
+        for rows in (self.d + [other], [other] + self.d):
+            result = self.audit(details=rows)
+            self.assertEqual(result["status"], "needs_review")
+            self.assertEqual(result["identical_duplicate_rows_skipped"], 0)
+            self.assertIn("conflicting_detail_rows", result["reports"][0]["reasons"])
+
     def test_money_difference_and_missing(self):
         d = copy.deepcopy(self.d)
         d[0]["deliveryService"] = "31"

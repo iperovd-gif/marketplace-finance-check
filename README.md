@@ -95,6 +95,12 @@ of reconciliation. The utility does not collect API data or check that
 the platform actually generated every expected report type. The flag in
 the example is illustrative.
 
+If any row includes `sellerId`, every row in both files must carry the
+same nonblank string or integer ID, including its type. Otherwise reconciliation
+stops with `needs_review`. Without IDs, `seller_id_check` is `not_provided`
+and you must verify the cabinet yourself. An empty `docTypeName` requires
+explicit zeros in both `forPay` and `cashbackDiscount`.
+
 - Sale/return rows recognize the API values `Продажа`, `Возврат`.
 - Empty monetary fields stay unavailable, not zero.
 - Missing or conflicting IDs and cursors invalidate the affected report.

@@ -1,5 +1,6 @@
 """Pure, local reconciliation functions. No networking or credential handling."""
 from collections import defaultdict
+from itertools import chain
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -128,6 +129,36 @@ WB_PAYOUT_DEDUCTIONS = ("deliveryServiceSum", "paidStorageSum", "paidAcceptanceS
                         "cashbackAmountSum", "cashbackCommissionChangeSum", "paymentSchedule")
 
 
+def seller_scope(summaries, details):
+    """Legacy exports may omit sellerId entirely. Never mix tagged and untagged rows."""
+    seller = None
+    missing = False
+    for row in chain(summaries, details):
+        if "sellerId" not in row:
+            missing = True
+            continue
+        value = row["sellerId"]
+        if type(value) not in (str, int) or not str(value).strip():
+            return "invalid_seller_id"
+        if seller is not None and seller != value:
+            return "mixed_seller_ids"
+        seller = value
+    if seller is None:
+        return "not_provided"
+    return "partial_seller_ids" if missing else "consistent"
+
+
+def same_json(a, b):
+    """Python compares False == 0 and True == 1, even inside containers."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same_json(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(same_json(x, y) for x, y in zip(a, b))
+    return a == b
+
+
 def wb_key(row):
     rid, currency = row.get("reportId"), row.get("currency")
     if isinstance(rid, bool) or not isinstance(rid, (str, int)) or not str(rid).isdigit():
@@ -145,7 +176,7 @@ def sum_details(rows, field, mode):
         doc = row.get("docTypeName")
         if mode == "sales" and doc not in ("Продажа", "Возврат"):
             # No sale contribution, but missing document type differs from an explicit empty type.
-            if doc is None or doc not in ("",):
+            if doc != "" or money(row.get(field)) != ZERO:
                 return None
             continue
         if mode == "minus_returns" and (doc is None or doc not in ("Продажа", "Возврат", "")):
@@ -180,6 +211,8 @@ def audit_wb(summaries, details, start, end, terminal_204=False, tolerance=DEFAU
     for name, value in (("summaries", summaries), ("details", details)):
         if not isinstance(value, list) or not all(isinstance(r, dict) for r in value):
             raise ValueError(name + " must be an array of objects")
+    scope = seller_scope(summaries, details)
+    invalid_scope = scope not in ("consistent", "not_provided")
     meta = defaultdict(list)
     bad_summary = 0
     for row in summaries:
@@ -196,7 +229,7 @@ def audit_wb(summaries, details, start, end, terminal_204=False, tolerance=DEFAU
     unassigned = 0
     for row in details:
         key = wb_key(row)
-        if key is None or key not in meta:
+        if invalid_scope or key is None or key not in meta:
             unassigned += 1
             continue
         raw_cursor = row.get("rrdId")
@@ -205,7 +238,7 @@ def audit_wb(summaries, details, start, end, terminal_204=False, tolerance=DEFAU
             continue
         rowkey = (*key, str(int(raw_cursor)))
         if rowkey in seen:
-            if row == seen[rowkey]:
+            if same_json(row, seen[rowkey]):
                 duplicate_count += 1
             else:
                 conflicts.add(key)
@@ -219,6 +252,8 @@ def audit_wb(summaries, details, start, end, terminal_204=False, tolerance=DEFAU
         lo, hi = iso_day(r.get("dateFrom")), iso_day(r.get("dateTo"))
         typ = r.get("reportType")
         reasons = []
+        if invalid_scope:
+            reasons.append(scope)
         if len(records) != 1:
             reasons.append("duplicate_summary_id_currency")
         if not lo or not hi or lo > hi:
@@ -230,7 +265,7 @@ def audit_wb(summaries, details, start, end, terminal_204=False, tolerance=DEFAU
         if key in missing_cursor:
             reasons.append("missing_or_invalid_rrdId")
         rows = groups[key]
-        if not rows:
+        if not rows and not invalid_scope:
             reasons.append("no_detail_rows")
         if terminal_204 is not True:
             reasons.append("export_not_confirmed_complete")
@@ -255,6 +290,7 @@ def audit_wb(summaries, details, start, end, terminal_204=False, tolerance=DEFAU
                         "payout_from_summary": payout})
     currencies = sorted({key[1] for key in meta})
     return {"scope": "WB weekly list/detail controls; distinct currencies; calendar coverage only",
+            "seller_id_check": scope,
             "terminal_204_attested": terminal_204 is True, "bad_summary_rows": bad_summary,
             "unassigned_detail_rows": unassigned, "identical_duplicate_rows_skipped": duplicate_count,
             "reports": results,
