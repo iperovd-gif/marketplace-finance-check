@@ -1,0 +1,40 @@
+[
+  {
+    "reportId": 1,
+    "currency": "RUB",
+    "reportType": 1,
+    "dateFrom": "2026-12-28",
+    "dateTo": "2026-12-31",
+    "forPaySum": "300",
+    "deliveryServiceSum": "50",
+    "paidStorageSum": "5",
+    "paidAcceptanceSum": "3",
+    "penaltySum": "0",
+    "deductionSum": "0",
+    "additionalPaymentSum": "-5",
+    "cashbackAmountSum": "2",
+    "cashbackCommissionChangeSum": "1",
+    "cashbackDiscountSum": "4",
+    "paymentSchedule": "0",
+    "bankPaymentSum": "244"
+  },
+  {
+    "reportId": 2,
+    "currency": "RUB",
+    "reportType": 1,
+    "dateFrom": "2027-01-01",
+    "dateTo": "2027-01-03",
+    "forPaySum": "225",
+    "deliveryServiceSum": "25",
+    "paidStorageSum": "2",
+    "paidAcceptanceSum": "0",
+    "penaltySum": "0",
+    "deductionSum": "1",
+    "additionalPaymentSum": "0",
+    "cashbackAmountSum": "0",
+    "cashbackCommissionChangeSum": "0",
+    "cashbackDiscountSum": "0",
+    "paymentSchedule": "0",
+    "bankPaymentSum": "197"
+  }
+]

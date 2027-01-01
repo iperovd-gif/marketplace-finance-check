@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marketplace-finance-check"
+version = "0.1.0"
+description = "Offline, auditable marketplace finance reconciliation for Ozon and Wildberries"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Office/Business :: Financial :: Accounting"]
+
+[project.scripts]
+marketplace-finance-check = "marketplace_finance_check.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["marketplace_finance_check*"]

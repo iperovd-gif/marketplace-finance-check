@@ -1,0 +1,5 @@
+[
+  {"reportId": 1, "currency": "RUB", "rrdId": 1, "docTypeName": "Продажа", "forPay": "350", "deliveryService": "30", "paidStorage": "5", "paidAcceptance": "3", "penalty": "0", "deduction": "0", "additionalPayment": "-5", "cashbackAmount": "3", "cashbackCommissionChange": "1.5", "cashbackDiscount": "5"},
+  {"reportId": 1, "currency": "RUB", "rrdId": 2, "docTypeName": "Возврат", "forPay": "50", "deliveryService": "20", "paidStorage": "0", "paidAcceptance": "0", "penalty": "0", "deduction": "0", "additionalPayment": "0", "cashbackAmount": "1", "cashbackCommissionChange": "0.5", "cashbackDiscount": "1"},
+  {"reportId": 2, "currency": "RUB", "rrdId": 1, "docTypeName": "Продажа", "forPay": "225", "deliveryService": "25", "paidStorage": "2", "paidAcceptance": "0", "penalty": "0", "deduction": "1", "additionalPayment": "0", "cashbackAmount": "0", "cashbackCommissionChange": "0", "cashbackDiscount": "0"}
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "line_id": "DEMO-SALE-1",
+    "order_date": "2026-12-10",
+    "scheme": "FBO",
+    "operation": "sale",
+    "quantity": 1,
+    "basis_verified": true,
+    "tariff_price": "4000",
+    "adjusted_realization": "2000",
+    "effective_rate_pct": "52",
+    "billed_commission": "80",
+    "direct_transport_verified": true,
+    "expected_direct_transport": "120",
+    "billed_direct_transport": "120"
+  },
+  {
+    "line_id": "DEMO-SALE-2",
+    "order_date": "2026-12-10",
+    "scheme": "FBS",
+    "operation": "sale",
+    "quantity": 1,
+    "basis_verified": true,
+    "tariff_price": "4000",
+    "adjusted_realization": "1600",
+    "effective_rate_pct": "52",
+    "billed_commission": "20.80",
+    "direct_transport_verified": true,
+    "expected_direct_transport": "120",
+    "billed_direct_transport": "125"
+  }
+]
